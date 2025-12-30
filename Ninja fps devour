@@ -1,0 +1,115 @@
+-- NINJA LAGGER - TOGGLE VERSION
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- Create the ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "AezyLaggerGui"
+screenGui.Parent = player:WaitForChild("PlayerGui")
+screenGui.ResetOnSpawn = false
+
+-- Main Frame
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 240, 0, 160)
+mainFrame.Position = UDim2.new(0.5, -120, 0.5, -80)
+mainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+
+-- Visual Polish
+local frameCorner = Instance.new("UICorner")
+frameCorner.CornerRadius = UDim.new(0, 12)
+frameCorner.Parent = mainFrame
+
+local frameStroke = Instance.new("UIStroke")
+frameStroke.Color = Color3.fromRGB(45, 45, 45)
+frameStroke.Thickness = 2
+frameStroke.Parent = mainFrame
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Text = "NINJA FPS DEVOUR"
+title.Size = UDim2.new(1, 0, 0, 45)
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.TextSize = 16
+title.Parent = mainFrame
+
+-- LAG Toggle Button
+local lagButton = Instance.new("TextButton")
+lagButton.Name = "LagButton"
+lagButton.Size = UDim2.new(0.8, 0, 0, 45)
+lagButton.Position = UDim2.new(0.1, 0, 0.35, 0)
+lagButton.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+lagButton.Text = "LAG OFF"
+lagButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+lagButton.Font = Enum.Font.GothamBold
+lagButton.TextSize = 22
+lagButton.Parent = mainFrame
+
+local btnCorner = Instance.new("UICorner")
+btnCorner.CornerRadius = UDim.new(0, 8)
+btnCorner.Parent = lagButton
+
+-- Credit Text
+local creditText = Instance.new("TextLabel")
+creditText.Name = "CreditLabel"
+creditText.Text = "Credit Ninja"
+creditText.Size = UDim2.new(1, 0, 0, 20)
+creditText.Position = UDim2.new(0, 0, 1, -25)
+creditText.TextColor3 = Color3.fromRGB(150, 150, 150)
+creditText.BackgroundTransparency = 1
+creditText.Font = Enum.Font.Gotham
+creditText.TextSize = 10
+creditText.Parent = mainFrame
+
+-- LAG Toggle Logic
+local lagActive = false
+
+lagButton.MouseButton1Click:Connect(function()
+    lagActive = not lagActive
+    if lagActive then
+        lagButton.Text = "LAG ON"
+        lagButton.TextColor3 = Color3.fromRGB(255, 0, 0)
+    else
+        lagButton.Text = "LAG OFF"
+        lagButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    end
+
+    -- Run the lag sequence while toggled on
+    spawn(function()
+        while lagActive do
+            local character = player.Character
+            local backpack = player:FindFirstChild("Backpack")
+            if character and backpack then
+                -- Equip Quantum Cloner first
+                local cloner = backpack:FindFirstChild("Quantum Cloner")
+                if cloner and cloner:IsA("Tool") then
+                    cloner.Parent = character
+                end
+                task.wait(0.03)
+
+                -- Equip everything else
+                for _, item in pairs(backpack:GetChildren()) do
+                    if item:IsA("Tool") then
+                        item.Parent = character
+                    end
+                end
+                task.wait(0.03)
+
+                -- Activate Quantum Cloner
+                local equippedCloner = character:FindFirstChild("Quantum Cloner")
+                if equippedCloner and equippedCloner:IsA("Tool") then
+                    pcall(function()
+                        equippedCloner:Activate()
+                    end)
+                end
+            end
+            task.wait(0.1) -- Short delay before repeating
+        end
+    end)
+end)
